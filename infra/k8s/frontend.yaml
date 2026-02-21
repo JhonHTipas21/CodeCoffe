@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: codecoffe-frontend
+  labels:
+    app: codecoffe-frontend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: codecoffe-frontend
+  template:
+    metadata:
+      labels:
+        app: codecoffe-frontend
+    spec:
+      containers:
+      - name: frontend
+        image: codecoffe/frontend:latest
+        ports:
+        - containerPort: 3000
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "300m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: codecoffe-frontend-svc
+spec:
+  selector:
+    app: codecoffe-frontend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 3000
+  type: LoadBalancer

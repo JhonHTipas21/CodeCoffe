@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: codecoffe_pg
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: SecretPassword123!
+      POSTGRES_DB: codecoffe_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U root -d codecoffe_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - codecoffe_net
+    restart: unless-stopped
+
+  redis:
+    image: redis/redis-stack-server:latest
+    container_name: codecoffe_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - codecoffe_net
+    restart: unless-stopped
+
+  rtmp:
+    image: tiangolo/nginx-rtmp
+    container_name: codecoffe_rtmp
+    ports:
+      - "1935:1935" # RTMP Ingest
+      - "8080:80"   # HLS Playback
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - codecoffe_net
+    restart: unless-stopped
+
+  # Placeholder for Backend API -.NET Core 9
+  # backend-api:
+  #   build:
+  #     context: ./backend
+  #     dockerfile: Dockerfile
+  #   ...
+
+  # Placeholder for Frontend - Nuxt 3
+  # frontend:
+  #   build:
+  #     context: ./frontend
+  #     dockerfile: Dockerfile
+  #   ...
+
+volumes:
+  pgdata:
+  redisdata:
+
+networks:
+  codecoffe_net:
+    driver: bridge

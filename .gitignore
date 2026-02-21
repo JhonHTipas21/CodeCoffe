@@ -1,0 +1,34 @@
+# .gitignore for CodeCoffe
+
+# .NET
+bin/
+obj/
+*.user
+*.userosscache
+*.sln.doccache
+.vs/
+
+# Node / Nuxt
+node_modules/
+.nuxt/
+.output/
+dist/
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+.docker/
+
+# Local Dev
+/frontend/.nuxt/
+/frontend/.output/
+/frontend/node_modules/
+/backend/bin/
+/backend/obj/
+
+# Temp
+tmp/
+*.log

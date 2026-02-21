@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: codecoffe-postgres
+spec:
+  serviceName: "codecoffe-postgres"
+  replicas: 1
+  selector:
+    matchLabels:
+      app: codecoffe-postgres
+  template:
+    metadata:
+      labels:
+        app: codecoffe-postgres
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:16-alpine
+        ports:
+        - containerPort: 5432
+        env:
+        - name: POSTGRES_USER
+          value: "root"
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: codecoffe-secrets
+              key: db_password
+        - name: POSTGRES_DB
+          value: "codecoffe_db"
+        volumeMounts:
+        - name: pgdata
+          mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+  - metadata:
+      name: pgdata
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      storageClassName: "standard"
+      resources:
+        requests:
+          storage: 10Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: codecoffe-postgres
+spec:
+  clusterIP: None
+  selector:
+    app: codecoffe-postgres
+  ports:
+  - port: 5432
+    targetPort: 5432
